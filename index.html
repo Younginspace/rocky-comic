@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>A Call from Earth — Rocky's Story</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Noto+Serif+SC:wght@400;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #2a2520;
+    font-family: 'Patrick Hand', 'Noto Serif SC', cursive, serif;
+    color: #3a3a3a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* ========== DESKTOP STYLES ========== */
+  .book-wrapper {
+    perspective: 2200px;
+    width: 680px;
+    height: 860px;
+    position: relative;
+    transition: transform 0.9s cubic-bezier(0.645, 0.045, 0.355, 1);
+    transform: rotateX(4deg) rotateZ(-0.5deg);
+    transform-style: preserve-3d;
+  }
+  .book-wrapper.opened {
+    transform: translateX(50%) rotateX(4deg) rotateZ(-0.5deg);
+  }
+
+  .book {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    filter: drop-shadow(0 30px 40px rgba(0,0,0,0.35));
+  }
+
+  .page {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transform-origin: left center;
+    transition: transform 0.8s cubic-bezier(0.645, 0.045, 0.355, 1);
+    z-index: 1;
+    cursor: pointer;
+  }
+  .page.flipped { transform: rotateY(-180deg); }
+
+  .page-front, .page-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 4px 12px 12px 4px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .page-front {
+    background: #f5f0e8;
+    box-shadow: inset -3px 0 8px rgba(0,0,0,0.08), 4px 0 12px rgba(0,0,0,0.15);
+  }
+  .page-back {
+    background: #f5f0e8;
+    transform: rotateY(180deg);
+    box-shadow: inset 3px 0 8px rgba(0,0,0,0.08), -4px 0 12px rgba(0,0,0,0.15);
+    border-radius: 12px 4px 4px 12px;
+  }
+  .page-front::after {
+    content: '';
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 20px;
+    background: linear-gradient(to left, rgba(0,0,0,0.06), transparent);
+    pointer-events: none;
+  }
+  .page-back::after {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 20px;
+    background: linear-gradient(to right, rgba(0,0,0,0.06), transparent);
+    pointer-events: none;
+  }
+
+  .page { z-index: 1; }
+  .page.flipped { z-index: 0; }
+
+  /* ========== CONTENT STYLES (shared) ========== */
+  .page-content {
+    flex: 1;
+    padding: 32px 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .cover-content {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    padding: 40px 36px;
+    background: linear-gradient(180deg, #e8e0d0 0%, #f5f0e8 100%);
+  }
+  .cover-content h1 { font-size: 2.6rem; color: #5a4a3a; margin-bottom: 0.2em; letter-spacing: 2px; }
+  .cover-content h2 { font-size: 1.3rem; color: #8a7a6a; font-weight: 400; margin-bottom: 0.8em; }
+  .cover-content img { width: min(320px, 70%); border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.12); margin: 16px 0; }
+  .cover-content .subtitle { font-size: 1rem; color: #aaa; font-style: italic; margin-top: 4px; }
+
+  .page-header { text-align: center; margin-bottom: 12px; font-size: 0.85rem; color: #bbb; letter-spacing: 4px; text-transform: uppercase; flex-shrink: 0; }
+
+  .panel-grid { display: grid; gap: 8px; background: #fff; padding: 10px; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); flex: 1; min-height: 0; }
+  .panel { position: relative; overflow: hidden; border-radius: 3px; border: 2px solid #e0d8c8; min-height: 0; }
+  .panel img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .narration { text-align: center; padding: 10px 16px; font-size: 0.95rem; color: #6a5a4a; font-style: italic; background: rgba(255,255,255,0.6); border-radius: 4px; margin-top: 8px; flex-shrink: 0; line-height: 1.5; }
+  .narration .en { display: block; font-size: 0.8rem; color: #9a8a7a; margin-top: 2px; font-family: 'Patrick Hand', cursive; }
+
+  .grid-wide-top { grid-template-columns: 1fr 1fr; grid-template-rows: 1.2fr 1fr; }
+  .grid-wide-top .panel:first-child { grid-column: 1 / -1; }
+  .grid-2x2-wide { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr 1fr; }
+  .grid-2x2-wide .panel:nth-child(1) { grid-column: 1 / -1; }
+  .grid-2x2-wide .panel:nth-child(4) { grid-column: 1 / -1; }
+  .grid-3panel { grid-template-columns: 1fr 1fr; grid-template-rows: 1.2fr 1fr; }
+  .grid-3panel .panel:first-child { grid-column: 1 / -1; }
+  .grid-5panel { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr 1fr; }
+  .grid-5panel .panel:nth-child(1) { grid-column: 1 / -1; }
+  .grid-5panel .panel:nth-child(5) { grid-column: 1 / -1; }
+  .grid-bottom-wide { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1.2fr; }
+  .grid-bottom-wide .panel:nth-child(3) { grid-column: 1 / -1; }
+
+  .footer-content { text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; padding: 40px; color: #8a7a6a; }
+  .footer-content .end-mark { font-size: 3rem; color: #7fb5b0; margin-bottom: 20px; }
+  .footer-content p { font-size: 1.05rem; margin: 6px 0; line-height: 1.6; }
+  .footer-content .quote { margin-top: 30px; font-size: 1.2rem; font-style: italic; color: #5a4a3a; max-width: 400px; line-height: 1.6; border-top: 1px solid #ddd; padding-top: 20px; }
+
+  .page-number { text-align: center; font-size: 0.8rem; color: #ccc; padding: 6px 0; flex-shrink: 0; }
+
+  /* Navigation */
+  .nav-controls { display: flex; align-items: center; gap: 24px; margin-top: 24px; }
+  .nav-btn {
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+    color: #d4c8b8; width: 48px; height: 48px; border-radius: 50%;
+    font-size: 1.3rem; cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+  .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .page-indicator { color: #8a7a6a; font-size: 0.95rem; letter-spacing: 1px; min-width: 80px; text-align: center; }
+  .hint { color: #6a5a4a; font-size: 0.85rem; margin-top: 12px; opacity: 0.6; }
+
+  /* ========== MOBILE: 9:16, page curl ========== */
+  @media (max-width: 720px) {
+    body { justify-content: flex-start; }
+
+    .book-wrapper {
+      width: 100vw;
+      height: calc(100vh - 52px);
+      transform: none !important;
+      perspective: none;
+      transition: none;
+    }
+    .book-wrapper.opened { transform: none !important; }
+    .book { filter: none; overflow: hidden; }
+
+    .page-front, .page-back { border-radius: 0; }
+    .page-front::after, .page-back::after { display: none; }
+
+    .page-content { padding: 16px 14px; }
+    .cover-content { padding: 24px 20px; }
+    .cover-content h1 { font-size: 2.2rem; }
+    .cover-content h2 { font-size: 1.1rem; }
+    .cover-content img { width: min(300px, 80%); margin: 20px 0; }
+    .page-header { margin-bottom: 8px; font-size: 0.8rem; }
+    .narration { font-size: 0.85rem; padding: 8px 12px; margin-top: 6px; }
+    .narration .en { font-size: 0.72rem; }
+    .panel-grid { gap: 5px; padding: 6px; }
+    .page-number { padding: 4px 0; font-size: 0.75rem; }
+
+    .nav-controls { margin-top: 0; height: 48px; gap: 20px; flex-shrink: 0; }
+    .nav-btn { width: 40px; height: 40px; font-size: 1.1rem; }
+    .page-indicator { font-size: 0.85rem; }
+    .hint { display: none; }
+    .footer-content { padding: 24px 20px; }
+    .footer-content .quote { font-size: 1.05rem; }
+
+    /* Mobile slide system */
+    .mobile-slide {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      background: #f5f0e8;
+      will-change: clip-path;
+    }
+    .mobile-slide.ms-visible {
+      display: flex;
+    }
+
+    /* Curl overlay layers */
+    .curl-back {
+      position: absolute;
+      top: 0; bottom: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: none;
+      /* Gradient simulates paper back: lighter center, darker at fold */
+      background: linear-gradient(to right,
+        rgba(0,0,0,0.06) 0%,
+        #ede8e0 3%,
+        #f2ede5 40%,
+        #ebe6de 100%
+      );
+    }
+    .curl-fold-shadow {
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 40px;
+      z-index: 9;
+      pointer-events: none;
+      display: none;
+      background: linear-gradient(to right, rgba(0,0,0,0.3), rgba(0,0,0,0.05) 40%, transparent);
+    }
+    .curl-edge-shadow {
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 15px;
+      z-index: 11;
+      pointer-events: none;
+      display: none;
+      background: linear-gradient(to right, transparent, rgba(0,0,0,0.1));
+    }
+    /* Highlight at the fold edge to simulate paper thickness/light */
+    .curl-highlight {
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 2px;
+      z-index: 12;
+      pointer-events: none;
+      display: none;
+      background: rgba(255,255,255,0.5);
+    }
+
+    /* Progress bar */
+    .mobile-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      background: #7fb5b0;
+      transition: width 0.4s ease;
+      z-index: 100;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="mobile-progress" id="progress-bar" style="display:none;"></div>
+<div class="book-wrapper">
+  <div class="book" id="book">
+
+    <!-- Page 0: Cover (front) / Page I back -->
+    <div class="page" id="page-0" style="z-index: 7;">
+      <div class="page-front">
+        <div class="cover-content">
+          <h1>A Call from Earth</h1>
+          <h2>来自地球的电话</h2>
+          <img src="final_p17.png" alt="Rocky looking at Earth">
+          <p class="subtitle">A Project Hail Mary Fan Comic</p>
+          <p class="subtitle">Rocky · 40 Eridani · After the Mission</p>
+        </div>
+      </div>
+      <div class="page-back">
+        <div class="page-content">
+          <div class="page-header">— I —</div>
+          <div class="narration" style="margin-bottom:8px;">40 Eridani. Rocky 的家。任务结束后的日子，安静得像太空本身。<span class="en">40 Eridani. Rocky's home. The days after the mission were as quiet as space itself.</span></div>
+          <div class="panel-grid grid-wide-top">
+            <div class="panel"><img src="final_p01.png" alt="40 Eridani landscape"></div>
+            <div class="panel"><img src="final_p02.png" alt="Rocky weaving Earth model"></div>
+            <div class="panel"><img src="final_p03.png" alt="Close-up of hands weaving"></div>
+          </div>
+          <div class="narration">他在编织一个蓝色的小球。那是 Grace 记忆中的地球。<span class="en">He was weaving a small blue sphere — Earth, as Grace remembered it.</span></div>
+        </div>
+        <div class="page-number">1</div>
+      </div>
+    </div>
+
+    <!-- Page 1: Page II front / Page III back -->
+    <div class="page" id="page-1" style="z-index: 6;">
+      <div class="page-front">
+        <div class="page-content">
+          <div class="page-header">— II —</div>
+          <div class="panel-grid grid-2x2-wide">
+            <div class="panel"><img src="final_p04.png" alt="Communicator rings"></div>
+            <div class="panel"><img src="final_p05.png" alt="Rocky notices"></div>
+            <div class="panel"><img src="final_p06.png" alt="Rocky runs"></div>
+            <div class="panel"><img src="final_p07.png" alt="Rocky answers"></div>
+          </div>
+        </div>
+        <div class="page-number">2</div>
+      </div>
+      <div class="page-back">
+        <div class="page-content">
+          <div class="page-header">— III —</div>
+          <div class="panel-grid grid-3panel">
+            <div class="panel"><img src="final_p08.png" alt="FROM EARTH on screen"></div>
+            <div class="panel"><img src="final_p09.png" alt="Rocky jumps with joy"></div>
+            <div class="panel"><img src="final_p10.png" alt="Mineral glow pulse"></div>
+          </div>
+          <div class="narration">他全身的矿物都亮了。这是江波座人表达快乐的方式。<span class="en">Every mineral on his body lit up — the Eridian way of showing joy.</span></div>
+        </div>
+        <div class="page-number">3</div>
+      </div>
+    </div>
+
+    <!-- Page 2: Page IV front / Page V back -->
+    <div class="page" id="page-2" style="z-index: 5;">
+      <div class="page-front">
+        <div class="page-content">
+          <div class="page-header">— IV —</div>
+          <div class="panel-grid grid-5panel">
+            <div class="panel"><img src="final_p11.png" alt="Music vibrations"></div>
+            <div class="panel"><img src="final_p12.png" alt="Abstract music waves"></div>
+            <div class="panel"><img src="final_p13.png" alt="Music is touch"></div>
+            <div class="panel"><img src="final_p14.png" alt="Rocky comforting"></div>
+            <div class="panel"><img src="final_p15.png" alt="Bad things happen"></div>
+          </div>
+        </div>
+        <div class="page-number">4</div>
+      </div>
+      <div class="page-back">
+        <div class="page-content">
+          <div class="page-header">— V —</div>
+          <div class="panel-grid grid-bottom-wide">
+            <div class="panel"><img src="final_p16.png" alt="Rocky stargazing"></div>
+            <div class="panel"><img src="final_p17.png" alt="I want to see Earth"></div>
+            <div class="panel"><img src="final_p18.png" alt="Night sky ending"></div>
+          </div>
+          <div class="narration">在那片星海里，有一颗蓝色的小点。那是 Grace 的家，也是 Rocky 最想去的地方。<span class="en">Somewhere in that sea of stars, there was a pale blue dot — Grace's home, and the place Rocky longed for most.</span></div>
+        </div>
+        <div class="page-number">5</div>
+      </div>
+    </div>
+
+    <!-- Page 3: End page -->
+    <div class="page" id="page-3" style="z-index: 4;">
+      <div class="page-front">
+        <div class="footer-content">
+          <div class="end-mark">✦</div>
+          <p>A Call from Earth</p>
+          <p style="font-size:0.9rem; color:#aaa;">a Project Hail Mary fan comic</p>
+          <div class="quote">
+            "Bad things happen.<br>Good things come after.<br>Always."<br>
+            <span style="font-size:0.85rem; color:#aaa;">— Rocky</span>
+          </div>
+        </div>
+        <div class="page-number">END</div>
+      </div>
+      <div class="page-back">
+        <div class="footer-content" style="background: #e8e0d0;">
+          <p style="color:#bbb; font-size:0.85rem;">Thank you for reading</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="nav-controls">
+  <button class="nav-btn" id="prev-btn" disabled>&#9664;</button>
+  <span class="page-indicator" id="page-indicator">Cover</span>
+  <button class="nav-btn" id="next-btn">&#9654;</button>
+</div>
+<div class="hint">点击页面或使用方向键翻页</div>
+
+<script>
+const isMobile = window.matchMedia('(max-width: 720px)').matches;
+const wrapper = document.querySelector('.book-wrapper');
+const book = document.getElementById('book');
+const pages = document.querySelectorAll('.page');
+const prevBtn = document.getElementById('prev-btn');
+const nextBtn = document.getElementById('next-btn');
+const indicator = document.getElementById('page-indicator');
+
+let currentPage = 0;
+let goNext, goPrev, updateNav;
+
+if (isMobile) {
+  /* ================================================================
+     MOBILE: Page Curl Effect
+     ================================================================ */
+
+  // 1. Extract all faces into flat slides
+  const slideData = [];
+  pages.forEach((page, i) => {
+    const front = page.querySelector('.page-front');
+    const back = page.querySelector('.page-back');
+    if (front) slideData.push(front);
+    if (back && i < pages.length - 1) slideData.push(back);
+  });
+  // slideData: [cover, ch1, ch2, ch3, ch4, ch5, end] = 7 slides
+  const totalSlides = slideData.length;
+  const labels = ['Cover', 'I', 'II', 'III', 'IV', 'V', 'END'];
+
+  // 2. Rebuild DOM as flat mobile slides
+  book.innerHTML = '';
+  const slidesEl = [];
+
+  slideData.forEach((face, i) => {
+    const slide = document.createElement('div');
+    slide.className = 'mobile-slide';
+    slide.appendChild(face);
+    book.appendChild(slide);
+    slidesEl.push(slide);
+    // Reset desktop transforms
+    face.style.cssText = 'position:relative;width:100%;height:100%;transform:none;backface-visibility:visible;border-radius:0;box-shadow:none;';
+  });
+
+  // 3. Create curl overlay layers
+  const curlBack = document.createElement('div');
+  curlBack.className = 'curl-back';
+  const foldShadow = document.createElement('div');
+  foldShadow.className = 'curl-fold-shadow';
+  const edgeShadow = document.createElement('div');
+  edgeShadow.className = 'curl-edge-shadow';
+  const curlHighlight = document.createElement('div');
+  curlHighlight.className = 'curl-highlight';
+  book.appendChild(curlBack);
+  book.appendChild(foldShadow);
+  book.appendChild(edgeShadow);
+  book.appendChild(curlHighlight);
+
+  // 4. Progress bar
+  const progressBar = document.getElementById('progress-bar');
+  progressBar.style.display = 'block';
+
+  // 5. Slide visibility — always pre-render adjacent slides to avoid flash
+  function showSlide(idx) {
+    slidesEl.forEach((s, i) => {
+      s.style.clipPath = '';
+      if (i === idx) {
+        s.classList.add('ms-visible');
+        s.style.zIndex = '5';
+      } else if (i === idx - 1 || i === idx + 1) {
+        // Pre-render neighbors behind current — no flash on curl start
+        s.classList.add('ms-visible');
+        s.style.zIndex = '1';
+      } else {
+        s.classList.remove('ms-visible');
+        s.style.zIndex = '';
+      }
+    });
+    progressBar.style.width = ((idx + 1) / totalSlides * 100) + '%';
+  }
+
+  // 6. Navigation state
+  updateNav = function() {
+    indicator.textContent = (labels[currentPage] || '') + '  ' + (currentPage + 1) + '/' + totalSlides;
+    prevBtn.disabled = currentPage === 0;
+    nextBtn.disabled = currentPage === totalSlides - 1;
+    showSlide(currentPage);
+  };
+
+  goNext = function() {
+    if (currentPage >= totalSlides - 1) return;
+    currentPage++;
+    updateNav();
+  };
+  goPrev = function() {
+    if (currentPage <= 0) return;
+    currentPage--;
+    updateNav();
+  };
+
+  // 7. Page Curl touch handling
+  let isDragging = false;
+  let startX = 0;
+  let startY = 0;
+  let pageW = 0;
+  let direction = 0; // 1 = forward, -1 = backward, 0 = undecided
+  let locked = false; // axis lock
+  let animating = false;
+
+  function showCurlOverlays(show) {
+    const d = show ? 'block' : 'none';
+    curlBack.style.display = d;
+    foldShadow.style.display = d;
+    edgeShadow.style.display = d;
+    curlHighlight.style.display = d;
+  }
+
+  function setCurlPosition(foldX) {
+    // foldX: position of fold line from left edge (0 to pageW)
+    const W = pageW;
+    const curlWidth = Math.min(W - foldX, foldX, W * 0.45);
+
+    // Current slide: clip to show only LEFT of fold
+    const clipPct = ((W - foldX) / W * 100);
+    const curSlide = slidesEl[currentPage];
+    curSlide.style.clipPath = 'inset(0 ' + clipPct + '% 0 0)';
+    curSlide.style.zIndex = '5';
+
+    // Curl back
+    curlBack.style.left = (foldX - curlWidth) + 'px';
+    curlBack.style.width = curlWidth + 'px';
+
+    // Fold shadow (cast on next page, to the right of fold)
+    foldShadow.style.left = foldX + 'px';
+    const shadowOpacity = Math.min(1, (W - foldX) / W * 2);
+    foldShadow.style.opacity = shadowOpacity;
+
+    // Edge shadow (left edge of curl-back)
+    edgeShadow.style.left = (foldX - curlWidth - 15) + 'px';
+    edgeShadow.style.opacity = shadowOpacity * 0.7;
+
+    // Highlight at fold line
+    curlHighlight.style.left = (foldX - 1) + 'px';
+    curlHighlight.style.opacity = shadowOpacity;
+  }
+
+  function setCurlPositionBackward(foldX) {
+    // foldX: fold from LEFT edge going RIGHT (0 = start, pageW = complete)
+    const W = pageW;
+    const curlWidth = Math.min(foldX, W - foldX, W * 0.45);
+
+    // Previous slide already pre-rendered underneath by showSlide
+    if (!slidesEl[currentPage - 1]) return;
+
+    // Current slide clips from the left (showing that it's being peeled back)
+    const curSlide = slidesEl[currentPage];
+    curSlide.style.clipPath = 'inset(0 0 0 ' + (foldX / W * 100) + '%)';
+    curSlide.style.zIndex = '5';
+
+    // Curl back (to the right of fold)
+    curlBack.style.left = foldX + 'px';
+    curlBack.style.width = curlWidth + 'px';
+    // Mirror the gradient direction
+    curlBack.style.background = 'linear-gradient(to left, rgba(0,0,0,0.06) 0%, #ede8e0 3%, #f2ede5 40%, #ebe6de 100%)';
+
+    // Fold shadow (to the left of fold, on prev page)
+    foldShadow.style.left = (foldX - 40) + 'px';
+    foldShadow.style.background = 'linear-gradient(to left, rgba(0,0,0,0.3), rgba(0,0,0,0.05) 40%, transparent)';
+    const shadowOpacity = Math.min(1, foldX / W * 2);
+    foldShadow.style.opacity = shadowOpacity;
+
+    // Edge shadow
+    edgeShadow.style.left = (foldX + curlWidth) + 'px';
+    edgeShadow.style.opacity = shadowOpacity * 0.7;
+
+    // Highlight
+    curlHighlight.style.left = foldX + 'px';
+    curlHighlight.style.opacity = shadowOpacity;
+  }
+
+  function animateTo(targetFoldX, dir, onComplete) {
+    animating = true;
+    const startFoldX = dir === 1
+      ? parseFloat(slidesEl[currentPage].style.clipPath?.match(/inset\(0\s+([\d.]+)%/)?.[1] || 0) / 100 * pageW
+      : parseFloat(slidesEl[currentPage].style.clipPath?.match(/inset\(0\s+0\s+0\s+([\d.]+)%/)?.[1] || 0) / 100 * pageW;
+
+    // Recalculate actual fold position
+    let currentFoldX;
+    if (dir === 1) {
+      const clipRight = parseFloat(slidesEl[currentPage].style.clipPath?.match(/inset\(0\s+([\d.]+)%/)?.[1] || 0);
+      currentFoldX = pageW * (1 - clipRight / 100);
+    } else {
+      const clipLeft = parseFloat(slidesEl[currentPage].style.clipPath?.match(/inset\(0\s+0\s+0\s+([\d.]+)%/)?.[1] || 0);
+      currentFoldX = pageW * (clipLeft / 100);
+    }
+
+    const duration = 350;
+    const startTime = performance.now();
+
+    function frame(now) {
+      const elapsed = now - startTime;
+      const t = Math.min(1, elapsed / duration);
+      // Ease out cubic
+      const ease = 1 - Math.pow(1 - t, 3);
+      const foldX = currentFoldX + (targetFoldX - currentFoldX) * ease;
+
+      if (dir === 1) {
+        setCurlPosition(foldX);
+      } else {
+        setCurlPositionBackward(foldX);
+      }
+
+      if (t < 1) {
+        requestAnimationFrame(frame);
+      } else {
+        showCurlOverlays(false);
+        // Don't resetCurlStyles here — let onComplete → showSlide handle it
+        // Just reset gradient directions for curl overlays
+        curlBack.style.background = '';
+        foldShadow.style.background = '';
+        animating = false;
+        if (onComplete) onComplete();
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // Touch events
+  book.addEventListener('touchstart', (e) => {
+    if (animating) return;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    pageW = book.offsetWidth;
+    direction = 0;
+    locked = false;
+    isDragging = true;
+  }, { passive: true });
+
+  book.addEventListener('touchmove', (e) => {
+    if (!isDragging || animating) return;
+
+    const cx = e.touches[0].clientX;
+    const cy = e.touches[0].clientY;
+    const dx = startX - cx; // positive = left swipe (forward)
+    const dy = cy - startY;
+
+    // Axis lock: decide direction on first significant move
+    if (!locked) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      if (Math.abs(dy) > Math.abs(dx) * 1.2) {
+        // Vertical scroll — cancel curl
+        isDragging = false;
+        return;
+      }
+      locked = true;
+      if (dx > 0 && currentPage < totalSlides - 1) {
+        direction = 1; // forward
+        // Adjacent slides already pre-rendered by showSlide — just show overlays
+        showCurlOverlays(true);
+        curlBack.style.background = '';
+        foldShadow.style.background = '';
+      } else if (dx < 0 && currentPage > 0) {
+        direction = -1; // backward
+        showCurlOverlays(true);
+      } else {
+        isDragging = false;
+        return;
+      }
+    }
+
+    e.preventDefault();
+
+    if (direction === 1) {
+      // Forward: fold line moves from right to left
+      const foldX = Math.max(0, Math.min(pageW, pageW - dx));
+      setCurlPosition(foldX);
+    } else {
+      // Backward: fold line moves from left to right
+      const foldX = Math.max(0, Math.min(pageW, -dx));
+      setCurlPositionBackward(foldX);
+    }
+  }, { passive: false });
+
+  book.addEventListener('touchend', (e) => {
+    if (!isDragging || animating) return;
+    isDragging = false;
+
+    if (!locked || direction === 0) return;
+
+    const endX = e.changedTouches[0].clientX;
+    const dx = startX - endX;
+    const progress = Math.abs(dx) / pageW;
+
+    if (direction === 1) {
+      if (progress > 0.25) {
+        // Complete forward flip
+        animateTo(0, 1, () => { currentPage++; updateNav(); });
+      } else {
+        // Snap back
+        animateTo(pageW, 1, () => { showSlide(currentPage); });
+      }
+    } else {
+      if (progress > 0.25) {
+        // Complete backward flip
+        animateTo(pageW, -1, () => { currentPage--; updateNav(); });
+      } else {
+        // Snap back
+        animateTo(0, -1, () => { showSlide(currentPage); });
+      }
+    }
+  });
+
+  // Tap left/right halves (no drag)
+  book.addEventListener('click', (e) => {
+    if (animating) return;
+    const rect = book.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    pageW = rect.width;
+
+    if (x > pageW * 0.55 && currentPage < totalSlides - 1) {
+      // Tap right → forward with curl animation
+      // Adjacent slides already pre-rendered — just start animation
+      showCurlOverlays(true);
+      setCurlPosition(pageW);
+      requestAnimationFrame(() => {
+        animateTo(0, 1, () => { currentPage++; updateNav(); });
+      });
+    } else if (x < pageW * 0.45 && currentPage > 0) {
+      // Tap left → backward with curl animation
+      showCurlOverlays(true);
+      setCurlPositionBackward(0);
+      requestAnimationFrame(() => {
+        animateTo(pageW, -1, () => { currentPage--; updateNav(); });
+      });
+    }
+  });
+
+  updateNav();
+
+} else {
+  /* ================================================================
+     DESKTOP: 3D Book Flip (unchanged)
+     ================================================================ */
+  const totalPages = pages.length;
+
+  updateNav = function() {
+    const labels = ['Cover', '1 / 5', '2-3 / 5', '4-5 / 5', 'END'];
+    indicator.textContent = labels[currentPage] || '';
+    prevBtn.disabled = currentPage === 0;
+    nextBtn.disabled = currentPage === totalPages;
+    if (currentPage > 0) wrapper.classList.add('opened');
+    else wrapper.classList.remove('opened');
+  };
+
+  goNext = function() {
+    if (currentPage >= totalPages) return;
+    const page = pages[currentPage];
+    page.classList.add('flipped');
+    page.style.zIndex = currentPage;
+    currentPage++;
+    updateNav();
+  };
+
+  goPrev = function() {
+    if (currentPage <= 0) return;
+    currentPage--;
+    const page = pages[currentPage];
+    page.classList.remove('flipped');
+    page.style.zIndex = totalPages - currentPage + 5;
+    updateNav();
+  };
+
+  book.addEventListener('click', (e) => {
+    const rect = book.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    if (x > rect.width * 0.35) goNext(); else goPrev();
+  });
+
+  let touchStartX = 0;
+  document.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 50) { if (dx < 0) goNext(); else goPrev(); }
+  });
+
+  updateNav();
+}
+
+// Keyboard (both modes)
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); if (goNext) goNext(); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); if (goPrev) goPrev(); }
+});
+
+prevBtn.onclick = () => { if (goPrev) goPrev(); };
+nextBtn.onclick = () => { if (goNext) goNext(); };
+</script>
+
+</body>
+</html>

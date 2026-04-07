@@ -1,0 +1,8 @@
+# Large media
+*.mp4
+*.mov
+*.MP3
+*.mp3
+.DS_Store
+.wrangler/
+concept_v2.png

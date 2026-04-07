@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Call from Earth — Rocky's Story</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Noto+Serif+SC:wght@400;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #f5f0e8;
+    font-family: 'Patrick Hand', 'Noto Serif SC', cursive, serif;
+    color: #3a3a3a;
+  }
+
+  .cover {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 20px;
+    background: linear-gradient(180deg, #e8e0d0 0%, #f5f0e8 100%);
+  }
+
+  .cover h1 {
+    font-size: 3rem;
+    color: #5a4a3a;
+    margin-bottom: 0.3em;
+    letter-spacing: 2px;
+  }
+
+  .cover h2 {
+    font-size: 1.5rem;
+    color: #8a7a6a;
+    font-weight: 400;
+    margin-bottom: 1em;
+  }
+
+  .cover .subtitle {
+    font-size: 1.1rem;
+    color: #aaa;
+    font-style: italic;
+  }
+
+  .cover img {
+    width: min(400px, 80vw);
+    margin: 30px 0;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  }
+
+  /* Comic Pages */
+  .comic-page {
+    max-width: 900px;
+    margin: 60px auto;
+    padding: 0 20px;
+    page-break-after: always;
+  }
+
+  .page-header {
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+    color: #bbb;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+  }
+
+  .panel-grid {
+    display: grid;
+    gap: 12px;
+    background: #fff;
+    padding: 16px;
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+
+  /* Page 1: 3 panels - wide top, two below */
+  .page1 .panel-grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+  }
+  .page1 .panel:nth-child(1) { grid-column: 1 / -1; }
+
+  /* Page 2: 4 panels - 2x2 grid with first wide */
+  .page2 .panel-grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+  }
+  .page2 .panel:nth-child(1) { grid-column: 1 / -1; }
+
+  /* Page 3: 3 panels - wide + two side by side */
+  .page3 .panel-grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+  }
+  .page3 .panel:nth-child(1) { grid-column: 1 / -1; }
+
+  /* Page 4: 5 panels */
+  .page4 .panel-grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto auto;
+  }
+  .page4 .panel:nth-child(1) { grid-column: 1 / -1; }
+  .page4 .panel:nth-child(4) { grid-column: 1 / -1; }
+
+  /* Page 5: 3 panels - two side by side + wide bottom */
+  .page5 .panel-grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+  }
+  .page5 .panel:nth-child(3) { grid-column: 1 / -1; }
+
+  .panel {
+    position: relative;
+    overflow: hidden;
+    border-radius: 4px;
+    border: 2px solid #e0d8c8;
+  }
+
+  .panel img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .panel .caption {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(transparent, rgba(0,0,0,0.5));
+    color: #fff;
+    padding: 20px 12px 10px;
+    font-size: 0.85rem;
+    font-style: italic;
+  }
+
+  /* Speech bubbles */
+  .bubble {
+    position: absolute;
+    background: #fff;
+    border: 2px solid #5a4a3a;
+    border-radius: 18px;
+    padding: 10px 16px;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    max-width: 60%;
+    box-shadow: 2px 2px 0 rgba(0,0,0,0.08);
+  }
+
+  .bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -12px;
+    left: 30px;
+    width: 0;
+    height: 0;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-top: 12px solid #fff;
+  }
+
+  .bubble::before {
+    content: '';
+    position: absolute;
+    bottom: -15px;
+    left: 29px;
+    width: 0;
+    height: 0;
+    border-left: 11px solid transparent;
+    border-right: 11px solid transparent;
+    border-top: 14px solid #5a4a3a;
+  }
+
+  .narration {
+    text-align: center;
+    padding: 16px 20px;
+    font-size: 1.05rem;
+    color: #6a5a4a;
+    font-style: italic;
+    background: rgba(255,255,255,0.6);
+    border-radius: 6px;
+    margin: 8px 0;
+  }
+
+  /* Page divider */
+  .divider {
+    text-align: center;
+    padding: 30px 0;
+    color: #ccc;
+    font-size: 1.5rem;
+    letter-spacing: 12px;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 60px 20px;
+    color: #bbb;
+    font-size: 0.9rem;
+  }
+
+  .footer .end-mark {
+    font-size: 2rem;
+    color: #7fb5b0;
+    margin-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Cover -->
+<div class="cover">
+  <h1>A Call from Earth</h1>
+  <h2>来自地球的电话</h2>
+  <img src="final_p17.png" alt="Rocky looking at Earth">
+  <p class="subtitle">A Project Hail Mary Fan Comic</p>
+  <p class="subtitle" style="margin-top:8px; font-size:0.9rem;">Rocky · 40 Eridani · After the Mission</p>
+</div>
+
+<!-- Page 1: Loneliness & Craft (P01-P03) -->
+<div class="comic-page page1">
+  <div class="page-header">— I —</div>
+  <div class="narration">40 Eridani. Rocky 的家。任务结束后的日子，安静得像太空本身。</div>
+  <div class="panel-grid">
+    <div class="panel">
+      <img src="final_p01.png" alt="40 Eridani landscape">
+    </div>
+    <div class="panel">
+      <img src="final_p02.png" alt="Rocky weaving Earth model">
+    </div>
+    <div class="panel">
+      <img src="final_p03.png" alt="Close-up of hands weaving">
+    </div>
+  </div>
+  <div class="narration">他在编织一个蓝色的小球。那是他记忆中的地球。</div>
+</div>
+
+<div class="divider">· · ·</div>
+
+<!-- Page 2: The Call (P04-P07) -->
+<div class="comic-page page2">
+  <div class="page-header">— II —</div>
+  <div class="panel-grid">
+    <div class="panel">
+      <img src="final_p04.png" alt="Communicator rings">
+    </div>
+    <div class="panel">
+      <img src="final_p05.png" alt="Rocky notices">
+    </div>
+    <div class="panel" style="grid-column: 1 / -1;">
+      <img src="final_p06.png" alt="Rocky runs">
+    </div>
+    <div class="panel" style="grid-column: 1 / -1;">
+      <img src="final_p07.png" alt="Rocky answers">
+    </div>
+  </div>
+</div>
+
+<div class="divider">· · ·</div>
+
+<!-- Page 3: Joy (P08-P10) -->
+<div class="comic-page page3">
+  <div class="page-header">— III —</div>
+  <div class="panel-grid">
+    <div class="panel">
+      <img src="final_p08.png" alt="FROM EARTH on screen">
+    </div>
+    <div class="panel">
+      <img src="final_p09.png" alt="Rocky jumps with joy">
+    </div>
+    <div class="panel">
+      <img src="final_p10.png" alt="Mineral glow pulse">
+    </div>
+  </div>
+  <div class="narration">他全身的矿物都亮了。这是江波座人表达快乐的方式。</div>
+</div>
+
+<div class="divider">· · ·</div>
+
+<!-- Page 4: Music & Comfort (P11-P15) -->
+<div class="comic-page page4">
+  <div class="page-header">— IV —</div>
+  <div class="panel-grid">
+    <div class="panel">
+      <img src="final_p11.png" alt="Music vibrations">
+    </div>
+    <div class="panel">
+      <img src="final_p12.png" alt="Abstract music waves">
+    </div>
+    <div class="panel">
+      <img src="final_p13.png" alt="Music is touch">
+    </div>
+    <div class="panel">
+      <img src="final_p14.png" alt="Rocky comforting">
+    </div>
+    <div class="panel" style="grid-column: 1 / -1;">
+      <img src="final_p15.png" alt="Bad things happen">
+    </div>
+  </div>
+</div>
+
+<div class="divider">· · ·</div>
+
+<!-- Page 5: Dream of Earth (P16-P18) -->
+<div class="comic-page page5">
+  <div class="page-header">— V —</div>
+  <div class="panel-grid">
+    <div class="panel">
+      <img src="final_p16.png" alt="Rocky stargazing">
+    </div>
+    <div class="panel">
+      <img src="final_p17.png" alt="I want to see Earth">
+    </div>
+    <div class="panel">
+      <img src="final_p18.png" alt="Night sky ending">
+    </div>
+  </div>
+  <div class="narration">在那片星海里，有一颗蓝色的小点。那是 Grace 的家，也是 Rocky 最想去的地方。</div>
+</div>
+
+<!-- Footer -->
+<div class="footer">
+  <div class="end-mark">✦</div>
+  <p>A Call from Earth — a Project Hail Mary fan comic</p>
+  <p style="margin-top: 6px;">Rocky says: "Bad things happen. Good things come after. Always."</p>
+</div>
+
+</body>
+</html>
