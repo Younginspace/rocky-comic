@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rocky Comic — Story Cards</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&display=swap');
+
+    :root {
+      --bg: #f5f0e8;
+      --bg-dark: #ebe6de;
+      --text: #3a3530;
+      --text-2: #5a524a;
+      --text-3: #8a7a6a;
+      --accent: #7fb5b0;
+      --accent-2: #5a9a94;
+      --accent-3: #c4956a;
+      --serif: 'Noto Serif SC', 'Playfair Display', Georgia, serif;
+      --sans: 'Noto Serif SC', -apple-system, sans-serif;
+      --mono: 'JetBrains Mono', 'Courier New', monospace;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #d5d0c8; display: flex; flex-direction: column; align-items: center; gap: 40px; padding: 40px 0; font-family: var(--sans); }
+
+    .card { width: 1080px; height: 1350px; position: relative; overflow: hidden; display: flex; flex-direction: column; background: var(--bg); flex-shrink: 0; }
+    .card-inner { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 60px 80px 40px; }
+    .card-footer { display: flex; justify-content: space-between; padding: 0 80px 48px; font-family: var(--mono); font-size: 22px; color: var(--text-3); }
+
+    .card h2 { font-family: 'Playfair Display', var(--serif); font-size: 44px; font-weight: 700; color: var(--text); margin-bottom: 28px; line-height: 1.2; }
+    .card h2::before { content: ''; display: block; width: 50px; height: 4px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); margin-bottom: 20px; border-radius: 2px; }
+    .card p { font-size: 26px; line-height: 1.75; color: var(--text-2); }
+    .card blockquote { border-left: 4px solid var(--accent); padding: 24px 32px; margin: 24px 0; background: var(--bg-dark); border-radius: 0 12px 12px 0; font-style: italic; font-size: 28px; line-height: 1.7; color: var(--text-2); }
+    .card blockquote cite { display: block; font-style: normal; font-size: 20px; color: var(--text-3); margin-top: 12px; font-family: var(--mono); }
+
+    .badge { font-family: var(--mono); font-size: 20px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-3); }
+
+    /* CARD 1: COVER */
+    #card-1 { background: linear-gradient(170deg, #2a2520 0%, #3a3530 45%, #5a524a 80%, #6a625a 100%); color: #f5f0e8; }
+    #card-1 .card-inner { align-items: center; text-align: center; gap: 16px; }
+    #card-1 .badge { color: rgba(245,240,232,0.3); }
+    #card-1 h1 { font-family: 'Playfair Display', var(--serif); font-size: 86px; font-weight: 900; color: var(--accent); line-height: 1.1; margin: 16px 0; }
+    #card-1 h1 em { font-style: italic; color: #f5f0e8; }
+    #card-1 .link { font-family: var(--mono); font-size: 22px; color: var(--accent); }
+    #card-1 .subtitle { font-size: 28px; color: rgba(245,240,232,0.45); max-width: 700px; line-height: 1.65; }
+    .stats-row { display: flex; gap: 60px; margin-top: 36px; font-family: var(--mono); }
+    .stat-num { font-size: 52px; font-weight: 700; color: rgba(245,240,232,0.8); display: block; }
+    .stat-label { font-size: 20px; color: rgba(245,240,232,0.3); letter-spacing: 0.08em; }
+    #card-1 .card-footer { color: rgba(245,240,232,0.15); }
+
+    /* CARD 2: ORIGIN */
+    .origin-box { background: var(--bg-dark); border-radius: 12px; padding: 28px 32px; margin-top: 20px; }
+    .origin-box .label { font-family: var(--mono); font-size: 18px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--accent-2); margin-bottom: 8px; }
+    .origin-box p { font-size: 24px; margin: 0; }
+
+    /* CARD 3: PIPELINE */
+    .pipeline { background: #2a2520; color: #e0d8c8; border-radius: 12px; padding: 32px 36px; font-family: var(--mono); font-size: 23px; line-height: 2.2; margin-bottom: 28px; }
+    .pipeline .hl { color: var(--accent); }
+    .pipeline .dim { color: rgba(224,216,200,0.4); }
+    .step-cards { display: flex; flex-direction: column; gap: 16px; }
+    .step-card { border-left: 4px solid var(--accent-2); padding: 18px 24px; background: var(--bg-dark); border-radius: 0 10px 10px 0; }
+    .step-num { font-family: var(--mono); font-size: 18px; color: var(--accent-2); letter-spacing: 0.1em; margin-bottom: 4px; }
+    .step-text { font-size: 24px; line-height: 1.55; color: var(--text-2); }
+
+    /* CARD 4: LESSONS */
+    .lesson-items { display: flex; flex-direction: column; gap: 28px; }
+    .lesson-item { display: flex; gap: 24px; align-items: flex-start; }
+    .lesson-num { font-family: var(--mono); font-size: 48px; font-weight: 700; color: var(--bg-dark); -webkit-text-stroke: 1.5px var(--accent-2); line-height: 1; flex-shrink: 0; width: 60px; text-align: right; }
+    .lesson-body h4 { font-size: 26px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .lesson-body p { font-size: 23px; line-height: 1.6; margin: 0; }
+
+    /* CARD 5: CLOSING */
+    #card-5 { background: linear-gradient(170deg, #2a2520 0%, #3a3530 50%, #5a524a 100%); color: #f5f0e8; }
+    #card-5 .card-inner { align-items: center; text-align: center; gap: 28px; }
+    .closing-divider { width: 60px; height: 2px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); margin: 12px 0; }
+    #card-5 blockquote { border-left: none; background: rgba(245,240,232,0.04); text-align: center; border-radius: 12px; font-size: 30px; color: rgba(245,240,232,0.7); max-width: 800px; padding: 36px 48px; }
+    #card-5 blockquote cite { color: rgba(245,240,232,0.3); }
+    .closing-sub { font-size: 24px; color: rgba(245,240,232,0.35); max-width: 600px; line-height: 1.7; }
+    .closing-link { font-family: var(--mono); font-size: 22px; color: var(--accent); }
+    #card-5 .card-footer { color: rgba(245,240,232,0.15); }
+  </style>
+</head>
+<body>
+
+<!-- CARD 1: COVER -->
+<div class="card" id="card-1">
+  <div class="card-inner">
+    <div class="badge">Vibe Coding Retrospect</div>
+    <h1>Rocky <em>Comic</em></h1>
+    <div class="link">rockycomic.savemoss.com</div>
+    <p class="subtitle">用 AI 画 18 页水彩风漫画 + CSS 3D 翻书效果<br>讲述外星人 Rocky 收到地球来电的故事</p>
+    <div class="stats-row">
+      <div class="stat"><span class="stat-num">18</span><span class="stat-label">页漫画</span></div>
+      <div class="stat"><span class="stat-num">1</span><span class="stat-label">天</span></div>
+      <div class="stat"><span class="stat-num">0</span><span class="stat-label">依赖</span></div>
+      <div class="stat"><span class="stat-num">$0</span><span class="stat-label">成本</span></div>
+    </div>
+  </div>
+  <div class="card-footer"><span>ROCKY COMIC</span><span>1 / 5</span></div>
+</div>
+
+<!-- CARD 2: ORIGIN -->
+<div class="card" id="card-2">
+  <div class="card-inner">
+    <h2>起源：给 Rocky 画一本漫画</h2>
+    <p>Hail Mary Chat 让你跟 Rocky 打电话，但 Rocky 这个角色本身缺少一个完整的视觉故事。</p>
+    <p>故事设定在任务结束之后——Rocky 回到 40 Eridani，安静的日子里编织一个蓝色小球，那是 Grace 记忆中的地球。然后有一天，一通来自地球的电话打来了。</p>
+    <blockquote>
+      "有想法就要做。"
+      <cite>— 开发者</cite>
+    </blockquote>
+    <div class="origin-box">
+      <div class="label">Core Challenge</div>
+      <p>怎么用 AI 画出 18 页风格统一的漫画？Rocky 是五肢、三手指的外星人，细节必须准确。</p>
+    </div>
+  </div>
+  <div class="card-footer"><span>ROCKY COMIC</span><span>2 / 5</span></div>
+</div>
+
+<!-- CARD 3: PIPELINE -->
+<div class="card" id="card-3">
+  <div class="card-inner">
+    <h2>生图管线</h2>
+    <div class="pipeline">
+      <span class="hl">IP 参考图</span> <span class="dim">(手绘 Rocky)</span><br>
+      &nbsp;&nbsp;&rarr; 角色约束 <span class="dim">(五肢/三指/水彩风)</span><br>
+      &nbsp;&nbsp;&rarr; <span class="hl">分镜规划</span> <span class="dim">(18 页故事节奏)</span><br>
+      &nbsp;&nbsp;&rarr; <span class="hl">Renoise CLI + Gemini</span> <span class="dim">(批量生图)</span><br>
+      &nbsp;&nbsp;&rarr; CSS 3D 翻书
+    </div>
+    <div class="step-cards">
+      <div class="step-card">
+        <div class="step-num">KEY INSIGHT</div>
+        <div class="step-text">AI 生图的关键不是 prompt engineering，而是 <strong>IP 约束</strong>——给一张参考图胜过写一百个词</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">CSS 3D</div>
+        <div class="step-text">三个属性搞定翻书：<strong>preserve-3d + rotateY + backface-visibility</strong>，不需要 Three.js</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">双端适配</div>
+        <div class="step-text">桌面 3D 翻书 + 移动端 swipe 卷页，从一开始就分两套方案</div>
+      </div>
+    </div>
+  </div>
+  <div class="card-footer"><span>ROCKY COMIC</span><span>3 / 5</span></div>
+</div>
+
+<!-- CARD 4: LESSONS -->
+<div class="card" id="card-4">
+  <div class="card-inner">
+    <h2>四条收获</h2>
+    <div class="lesson-items">
+      <div class="lesson-item">
+        <div class="lesson-num">01</div>
+        <div class="lesson-body">
+          <h4>有想法就要做</h4>
+          <p>从有念头到完成只花了一天。一张参考图、一个故事大纲、一个 HTML 文件就够了</p>
+        </div>
+      </div>
+      <div class="lesson-item">
+        <div class="lesson-num">02</div>
+        <div class="lesson-body">
+          <h4>漫画是 IP 最自然的载体</h4>
+          <p>比视频轻量，比文字有表现力。18 页够讲一个完整小故事，双语旁白扩展受众面</p>
+        </div>
+      </div>
+      <div class="lesson-item">
+        <div class="lesson-num">03</div>
+        <div class="lesson-body">
+          <h4>单文件 HTML 是最快原型</h4>
+          <p>零构建、零依赖、浏览器直接打开。所有 CSS 和 JS 内联，部署就是扔上去</p>
+        </div>
+      </div>
+      <div class="lesson-item">
+        <div class="lesson-num">04</div>
+        <div class="lesson-body">
+          <h4>CSS 3D 翻书比想象中简单</h4>
+          <p>三个属性搞定核心效果。真正难的不是 3D，而是桌面/移动端的交互分叉</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card-footer"><span>ROCKY COMIC</span><span>4 / 5</span></div>
+</div>
+
+<!-- CARD 5: CLOSING -->
+<div class="card" id="card-5">
+  <div class="card-inner">
+    <div class="badge" style="color: rgba(245,240,232,0.3);">Epilogue</div>
+    <div class="closing-divider"></div>
+    <blockquote>
+      "Rocky 在编织一个蓝色的小球。那是 Grace 记忆中的地球。"
+      <cite>— A Call from Earth</cite>
+    </blockquote>
+    <div class="closing-divider"></div>
+    <p class="closing-sub">一天时间，18 页漫画，一个关于友谊和思念的小故事。<br>纯 HTML，零依赖，浏览器即漫画书。</p>
+    <div class="closing-link">rockycomic.savemoss.com</div>
+  </div>
+  <div class="card-footer"><span>ROCKY COMIC</span><span>5 / 5</span></div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rocky Comic — 一天做一本 3D 漫画书</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>">
+  <meta property="og:title" content="Rocky Comic — 一天做一本 3D 漫画书">
+  <meta property="og:description" content="用 AI 画 18 页水彩风漫画，CSS 3D 翻书效果，讲述外星人 Rocky 收到地球来电的故事。">
+  <meta property="og:type" content="article">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&display=swap');
+
+    :root {
+      --bg: #f5f0e8;
+      --bg-dark: #ebe6de;
+      --text: #3a3530;
+      --text-2: #5a524a;
+      --text-3: #8a7a6a;
+      --accent: #7fb5b0;
+      --accent-2: #5a9a94;
+      --accent-3: #c4956a;
+      --code-bg: #2a2520;
+      --code-text: #e0d8c8;
+      --serif: 'Noto Serif SC', 'Playfair Display', Georgia, serif;
+      --mono: 'JetBrains Mono', 'Courier New', monospace;
+      --max-w: 720px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { font-size: 17px; scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--serif);
+      line-height: 1.85;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hero {
+      min-height: 80vh;
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      text-align: center;
+      padding: 4rem 2rem;
+      background: linear-gradient(180deg, #2a2520 0%, #3a3530 40%, #5a524a 70%, var(--bg) 100%);
+      color: #f5f0e8;
+      position: relative;
+    }
+
+    .hero-badge { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(245,240,232,0.35); margin-bottom: 2rem; }
+
+    .hero h1 {
+      font-family: 'Playfair Display', var(--serif);
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      font-weight: 900; line-height: 1.15; margin-bottom: 0.5rem;
+      color: var(--accent);
+    }
+    .hero h1 em { font-style: italic; color: #f5f0e8; }
+
+    .hero-link { font-family: var(--mono); font-size: 0.85rem; color: var(--accent); text-decoration: none; border: 1px solid rgba(127,181,176,0.3); padding: 0.4em 1.2em; border-radius: 6px; letter-spacing: 0.05em; margin: 1rem 0; display: inline-block; }
+
+    .hero-sub { font-size: 1.05rem; color: rgba(245,240,232,0.5); max-width: 480px; line-height: 1.7; }
+
+    .hero-stats { display: flex; gap: 3rem; margin-top: 2.5rem; font-family: var(--mono); font-size: 0.75rem; color: rgba(245,240,232,0.3); }
+    .hero-stats strong { display: block; font-size: 1.8rem; color: rgba(245,240,232,0.75); font-weight: 600; margin-bottom: 0.3rem; }
+
+    .content { max-width: var(--max-w); margin: 0 auto; padding: 3rem 1.5rem 5rem; }
+
+    h2 {
+      font-family: 'Playfair Display', var(--serif);
+      font-size: 1.8rem; font-weight: 700; margin: 3.5rem 0 1.2rem; color: var(--text);
+    }
+    h2::before { content: ''; display: block; width: 40px; height: 3px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); margin-bottom: 0.8rem; border-radius: 2px; }
+
+    h3 { font-size: 1.15rem; font-weight: 700; margin: 2rem 0 0.8rem; color: var(--text); }
+    p { margin-bottom: 1.2rem; color: var(--text-2); }
+
+    blockquote {
+      border-left: 3px solid var(--accent);
+      padding: 1rem 1.5rem; margin: 1.5rem 0;
+      background: var(--bg-dark); border-radius: 0 8px 8px 0;
+      font-style: italic; color: var(--text-2);
+    }
+    blockquote cite { display: block; font-style: normal; font-size: 0.8rem; color: var(--text-3); margin-top: 0.5rem; font-family: var(--mono); }
+
+    code { font-family: var(--mono); font-size: 0.85em; background: var(--bg-dark); padding: 0.15em 0.4em; border-radius: 4px; color: var(--accent-2); }
+
+    .insight-card {
+      background: #fff; border: 1px solid rgba(0,0,0,0.06);
+      border-radius: 12px; padding: 1.5rem; margin: 1.2rem 0;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    }
+    .insight-card h4 { font-family: var(--mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent-2); margin-bottom: 0.6rem; }
+
+    .flow-diagram {
+      background: var(--code-bg); color: var(--code-text);
+      padding: 1.5rem 2rem; border-radius: 10px;
+      font-family: var(--mono); font-size: 0.8rem; line-height: 2;
+      margin: 1.2rem 0;
+    }
+    .flow-diagram .hl { color: var(--accent); }
+
+    .tech-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+    .tech-table th { text-align: left; font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-3); padding: 0.5rem 0; border-bottom: 2px solid var(--bg-dark); }
+    .tech-table td { padding: 0.6rem 0; border-bottom: 1px solid var(--bg-dark); color: var(--text-2); }
+    .tech-table td:first-child { font-weight: 700; color: var(--text); }
+
+    .footer { text-align: center; padding: 3rem 1.5rem; font-family: var(--mono); font-size: 0.7rem; color: var(--text-3); letter-spacing: 0.05em; }
+    .footer a { color: var(--accent-2); text-decoration: none; }
+
+    @media (max-width: 600px) {
+      html { font-size: 15px; }
+      .hero-stats { gap: 1.5rem; }
+      .hero-stats strong { font-size: 1.4rem; }
+      .content { padding: 2rem 1rem 4rem; }
+    }
+  </style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-badge">Vibe Coding Retrospect</div>
+  <h1>Rocky <em>Comic</em></h1>
+  <a href="https://rockycomic.savemoss.com" target="_blank" class="hero-link">rockycomic.savemoss.com</a>
+  <p class="hero-sub">用 AI 画 18 页水彩风漫画 + CSS 3D 翻书效果，讲述外星人 Rocky 收到地球来电的故事。一天完成。</p>
+  <div class="hero-stats">
+    <div><strong>18</strong>页漫画</div>
+    <div><strong>1</strong>天</div>
+    <div><strong>0</strong>依赖</div>
+    <div><strong>$0</strong>成本</div>
+  </div>
+</section>
+
+<div class="content">
+
+  <h2>起源：给 Rocky 画一本漫画</h2>
+
+  <p>
+    这个项目是 <a href="https://rocky.savemoss.com" style="color: var(--accent-2);">Hail Mary Chat</a> 的衍生品。那个项目让你跟 Rocky 打电话，但 Rocky 这个角色本身缺少一个完整的视觉故事。于是想：给他画一本漫画吧。
+  </p>
+
+  <p>
+    故事设定在任务结束之后。Rocky 回到了 40 Eridani 星系的家，日子安静得像太空本身。他在编织一个蓝色的小球——Grace 记忆中的地球。然后有一天，一通来自地球的电话打来了。
+  </p>
+
+  <blockquote>
+    "有想法就要做。"
+    <cite>— 开发者</cite>
+  </blockquote>
+
+  <h2>生图管线：IP 参考 → 分镜 → 批量生成</h2>
+
+  <p>
+    最大的挑战不是写代码，而是让 AI 画出 18 页风格统一的漫画。Rocky 是个五肢、三手指的外星人，任何一个细节出错都很违和。
+  </p>
+
+  <p>
+    解决方案是三步走：
+  </p>
+
+  <div class="flow-diagram">
+    <span class="hl">1. IP 设定</span><br>
+    &nbsp;&nbsp;找到一张别人手绘的 Rocky 参考图<br>
+    &nbsp;&nbsp;声明"简约手绘水彩风"<br>
+    &nbsp;&nbsp;详细描述角色约束（五肢、三手指等）<br><br>
+    <span class="hl">2. 分镜规划</span><br>
+    &nbsp;&nbsp;18 页故事节奏：全景 → 特写 → 对话 → 情感高潮 → 结尾<br>
+    &nbsp;&nbsp;每页确定构图和文字旁白<br><br>
+    <span class="hl">3. Renoise CLI + Gemini 批量生图</span><br>
+    &nbsp;&nbsp;每页一个 prompt，统一风格约束 + IP 参考<br>
+    &nbsp;&nbsp;18 页全部生成完成
+  </div>
+
+  <div class="insight-card">
+    <h4>关键发现</h4>
+    <p style="margin-bottom: 0;">
+      AI 生图的关键不是 prompt engineering，而是 <strong>IP 约束</strong>——给一张参考图胜过写一百个词。有了参考图，Gemini 对角色特征（五肢、三手指、整体比例）的遵循度非常好。
+    </p>
+  </div>
+
+  <h2>3D 翻书：CSS 搞定一切</h2>
+
+  <p>
+    翻书效果不需要 Three.js 或 Canvas。三个 CSS 属性就够了：
+  </p>
+
+  <p>
+    <code>transform-style: preserve-3d</code> 让页面在 3D 空间中旋转；<code>rotateY(-180deg)</code> 翻转页面；<code>backface-visibility: hidden</code> 隐藏背面。加上 <code>perspective: 2200px</code> 制造纵深感，一本能翻页的 3D 书就做好了。
+  </p>
+
+  <h3>桌面 vs 移动</h3>
+
+  <p>
+    桌面端用 3D 翻书——点击页面右半翻下一页，左半翻上一页。书打开时整体右移 <code>translateX(50%)</code>，模拟真实打开的视觉偏移。
+  </p>
+
+  <p>
+    移动端完全重写为滑动翻页——左滑下一页，右滑上一页。用 <code>clip-path: inset()</code> 动态裁剪模拟翻页进度，叠加四层阴影（fold-shadow + edge-shadow + curl-back + highlight）模拟纸张质感。
+  </p>
+
+  <div class="insight-card">
+    <h4>教训</h4>
+    <p style="margin-bottom: 0;">
+      翻书类交互必须从一开始就分桌面/移动两套方案。3D perspective 在触屏上体验完全不同，不要试图用一套代码兼容。
+    </p>
+  </div>
+
+  <h2>Tech Stack</h2>
+
+  <table class="tech-table">
+    <thead><tr><th>Layer</th><th>Choice</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>插图</td><td>Renoise CLI + Gemini</td><td>批量生图 + 角色一致性</td></tr>
+      <tr><td>IP 参考</td><td>手绘 Rocky 参考图</td><td>确保五肢三指等细节准确</td></tr>
+      <tr><td>前端</td><td>纯 HTML + CSS + JS</td><td>零依赖，单文件搞定</td></tr>
+      <tr><td>3D 翻书</td><td>CSS preserve-3d</td><td>轻量级，不需要 Three.js</td></tr>
+      <tr><td>部署</td><td>EdgeSpark</td><td>免费静态托管</td></tr>
+    </tbody>
+  </table>
+
+  <h2>收获</h2>
+
+  <div class="insight-card">
+    <h4>01 — 有想法就要做</h4>
+    <p style="margin-bottom: 0;">从有念头到完成只花了一天。不需要等到万事俱备——一张参考图、一个故事大纲、一个 HTML 文件就够了。</p>
+  </div>
+
+  <div class="insight-card">
+    <h4>02 — 漫画是 IP 最自然的载体之一</h4>
+    <p style="margin-bottom: 0;">比视频轻量，比文字有表现力。18 页够讲一个完整小故事，不至于让人失去耐心。双语旁白大幅扩展受众面。</p>
+  </div>
+
+  <div class="insight-card">
+    <h4>03 — 单文件 HTML 是原型最快的形态</h4>
+    <p style="margin-bottom: 0;">零构建、零依赖、浏览器直接打开。所有 CSS 和 JS 内联在一个 HTML 文件里，部署就是扔上去。</p>
+  </div>
+
+  <div class="insight-card">
+    <h4>04 — CSS 3D 翻书比想象中简单</h4>
+    <p style="margin-bottom: 0;">三个属性搞定核心效果。纸张质感靠四层阴影叠加。真正难的不是 3D，而是桌面/移动端的交互分叉。</p>
+  </div>
+
+</div>
+
+<div class="footer">
+  Rocky Comic &middot; A Project Hail Mary Fan Comic &middot; 2026<br>
+  <a href="https://rockycomic.savemoss.com" target="_blank">rockycomic.savemoss.com</a> &middot; <a href="https://github.com/Younginspace/rocky-comic" target="_blank">GitHub</a><br><br>
+  Generated by Vibe Retrospect
+</div>
+
+</body>
+</html>
